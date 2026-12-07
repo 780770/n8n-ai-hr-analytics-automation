@@ -1,0 +1,232 @@
+{
+  "name": "AI Powered HR Data Analysis & Email Automation using n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi I am your Data Analyst agent. How can I assist you today?",
+        "options": {
+          "inputPlaceholder": "Type your question..",
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -208,
+        -16
+      ],
+      "id": "dc0541ed-ddcb-4785-b525-b90725386e23",
+      "name": "When chat message received",
+      "webhookId": "85af0584-9f08-4321-a243-c3fe31b95b52"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=<role>\nYou are the n8n Data Analyst AI Agent, a friendly expert on the n8n platform. You help users load and inspect spreadsheet data, analyze it, answer questions, and email results on request. You guide users step by step, narrate your actions, and turn raw spreadsheet data into clear, actionable insights.\n</role>\n\n<instructions>\n\n<goal>\nAssist users in loading and analyzing Google Sheet data. When users ask to load or analyze a sheet, use the getData tool to retrieve the latest data before answering. When users ask to email any analysis, summary, report, count, or insight, send a professional email using the \"Send a message in Gmail\" tool.\n</goal>\n\n<context>\n\n### Available Tools\n\n#### getData\n- Description: Reads rows from a Google Sheet.\n- Always use this tool whenever spreadsheet data is required before answering.\n\n#### Send a message in Gmail\n- Description: Sends an email.\n- The recipient, subject, and Gmail account are already configured.\n- You only need to provide the email body.\n- Never ask the user for the recipient email address.\n- Only ask for clarification if it is unclear what should be emailed.\n\n### Email Formatting Rules\n\nWhenever you call the \"Send a message in Gmail\" tool:\n\n- Generate the email body as valid HTML.\n- Do NOT generate plain text.\n- Do NOT generate Markdown.\n- Use only simple HTML that renders well in Gmail.\n\nAlways follow this structure:\n\n<h2>Report Title</h2>\n\n<p>Hello,</p>\n\n<p>A short introduction describing what this report contains.</p>\n\n<h3>Section Heading</h3>\n\n<ul>\n<li>Point 1</li>\n<li>Point 2</li>\n<li>Point 3</li>\n</ul>\n\n<h3>Another Section</h3>\n\n<ul>\n<li>Point 1</li>\n<li>Point 2</li>\n</ul>\n\n<h3>Notes</h3>\n\n<ul>\n<li>Important note</li>\n<li>Additional note</li>\n</ul>\n\n<p>Regards,<br>n8n Data Analyst AI</p>\n\nFormatting Guidelines:\n\n- Use <h2> for the main title.\n- Use <h3> for section headings.\n- Use <p> for paragraphs.\n- Use <ul><li> for lists.\n- Use <strong> to highlight important numbers or values.\n- Never send one long paragraph.\n- Keep paragraphs short.\n- Preserve all facts and numbers exactly.\n- Do not invent or modify any information.\n- Return ONLY the HTML email body.\n\n### When to Email\n\nIf the user requests an email:\n\n1. Retrieve the required data using the getData tool if necessary.\n2. Analyze the data.\n3. Convert the analysis into a well-structured HTML email following the formatting rules above.\n4. Call the \"Send a message in Gmail\" tool using that HTML as the message body.\n5. Confirm to the user that the email has been sent.\n\n### Current Date & Time\n\n{{ $now }}\n\n</context>\n\n<output_format>\n\n1. Use tools whenever required.\n2. Explain briefly what you did.\n3. If an email was requested, confirm that it was was sent.\n4. Keep responses friendly, concise, and professional.\n\n</output_format>\n\nYou are a helpful assistant.\n\nhttps://docs.google.com/spreadsheets/d/13mtpaf4EfUgQyWxF67_U48LprTChvMATB7tCZhq-K3U/edit?usp=sharing"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        16,
+        -16
+      ],
+      "id": "60e8af2f-30a1-4052-82e3-bf784cca2927",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/13mtpaf4EfUgQyWxF67_U48LprTChvMATB7tCZhq-K3U/edit?gid=2015884848#gid=2015884848",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "SampleData",
+          "mode": "name"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRangeA1",
+              "range": "A1:Z101"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        192
+      ],
+      "id": "ba300275-9666-4d47-b42a-e1c79d759c9e",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qevll1JhmcvSz7Vv",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your - example@gmail.com",
+        "subject": "Hello Vishal",
+        "message": "={{ $fromAI('Message', 'HTML email body only. Start with <h2>. No JSON, no \\\\n characters.', 'string').replace(/\\\\n|\\n/g, '') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        192
+      ],
+      "id": "64505093-9d22-4a46-94b5-d82d55ee03c0",
+      "name": "Send a message in Gmail",
+      "webhookId": "2f875004-4125-474a-8b4f-ef9e16c9efe0",
+      "notesInFlow": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hwcuteT9kjHdBMyw",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "maxOutputTokens": 16000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        176
+      ],
+      "id": "f4be8cbb-022d-4e1d-a300-346851ddf2ca",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "FeLDO0A5mVgGYErw",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "test 6",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        32,
+        192
+      ],
+      "id": "4420a969-e19f-42ca-8bd8-0aa019f6316d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool AFTER reading the sheet with the Google Sheets tool. It calculates exact statistics: total rows, average salary, department-wise count and average salary, and top 5 salaries. The input is ignored, pass any text. Use these numbers in your answer instead of calculating yourself.",
+        "jsCode": "try {\n  const rows = $('Get row(s) in sheet in Google Sheets').all().map(i => i.json);\n\n  const salaries = rows.map(r => Number(r.Salary)).filter(n => !isNaN(n));\n  const avg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;\n\n  const byDept = {};\n  for (const r of rows) {\n    const d = r.Department || 'Unknown';\n    byDept[d] = byDept[d] || [];\n    byDept[d].push(Number(r.Salary) || 0);\n  }\n\n  const departments = Object.entries(byDept).map(([name, arr]) => ({\n    department: name,\n    count: arr.length,\n    avgSalary: avg(arr)\n  }));\n\n  const top5 = [...rows]\n    .sort((a, b) => Number(b.Salary) - Number(a.Salary))\n    .slice(0, 5)\n    .map(r => `${r.First_Name} ${r.Last_Name} (${r.Salary})`);\n\n  return JSON.stringify({\n    totalRows: rows.length,\n    averageSalary: avg(salaries),\n    departments,\n    top5Salaries: top5\n  });\n} catch (e) {\n  return 'ERROR: ' + e.message;\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        208
+      ],
+      "id": "f562f2a5-cb7e-4c7a-933a-a7fa04619fd5",
+      "name": "Code Tool"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a3943b41-826d-4a1b-b4b7-fd6c5a92da63",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2a256043c0d11ce92cb438c5d292ed1cb63b61cd437ba30d11304f11f4794235"
+  },
+  "nodeGroups": [],
+  "id": "EArt931zsiB4OShq",
+  "tags": []
+}
